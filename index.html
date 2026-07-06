@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>弥撒中英文词汇互动记忆</title>
+  <style>
+    :root {
+      --ink: #241c16;
+      --muted: #6f6258;
+      --paper: #fffaf0;
+      --line: #d8c7a7;
+      --green: #144b2a;
+      --wine: #7f1d1d;
+      --gold: #b78324;
+      --blue: #1e4f7a;
+      --violet: #514078;
+      --ok: #26734d;
+      --bad: #a83b2e;
+      --shadow: 0 16px 45px rgba(44, 32, 20, .14);
+      font-family: ui-serif, "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(183, 131, 36, .13), transparent 32rem),
+        linear-gradient(180deg, #fbf1d8 0%, #f8f3e8 45%, #eef4ed 100%);
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid rgba(36, 28, 22, .18);
+      background: #fffaf1;
+      color: var(--ink);
+      border-radius: 7px;
+      min-height: 38px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 18px rgba(30, 20, 10, .12);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(183, 131, 36, .35);
+      outline-offset: 2px;
+    }
+
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .title-panel, .stats-panel, .study-panel, .quiz-panel, .image-panel, .lexicon-panel {
+      background: rgba(255, 250, 240, .92);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+    }
+
+    .title-panel {
+      padding: 22px;
+      display: grid;
+      gap: 12px;
+      align-content: center;
+      min-height: 180px;
+      border-top: 8px solid var(--green);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 64px);
+      line-height: 1.02;
+      color: #711515;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--green);
+      font-size: 18px;
+      line-height: 1.6;
+      max-width: 800px;
+    }
+
+    .stats-panel {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      border-top: 8px solid var(--gold);
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .meter {
+      border: 1px solid rgba(36, 28, 22, .14);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fffdf8;
+    }
+
+    .meter strong {
+      display: block;
+      font-size: 28px;
+      color: var(--wine);
+    }
+
+    .meter span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .progress {
+      height: 12px;
+      border-radius: 99px;
+      background: #e8dcc6;
+      overflow: hidden;
+    }
+
+    .progress > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+      transition: width .25s ease;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 210px;
+      gap: 10px;
+    }
+
+    input, select {
+      min-height: 40px;
+      border: 1px solid rgba(36, 28, 22, .18);
+      border-radius: 7px;
+      padding: 8px 12px;
+      background: #fffdf8;
+      color: var(--ink);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, .95fr) minmax(360px, 1.05fr);
+      gap: 18px;
+    }
+
+    .image-panel {
+      overflow: hidden;
+    }
+
+    .image-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: #fbf1dc;
+    }
+
+    .image-tabs button.active, .mode-tabs button.active, .choice.correct {
+      color: white;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .image-stage {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .image-stage img {
+      width: 100%;
+      max-height: 590px;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 6px;
+    }
+
+    .caption {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .study-panel {
+      border-top: 8px solid var(--blue);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .category-row, .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 14px;
+      border-radius: 99px;
+    }
+
+    .pill.active {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: white;
+    }
+
+    .card-zone {
+      min-height: 330px;
+      perspective: 1200px;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      transform-style: preserve-3d;
+      transition: transform .45s ease;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(36, 28, 22, .16);
+      border-radius: 8px;
+      backface-visibility: hidden;
+      background: #fffdf8;
+      padding: 22px;
+      display: grid;
+      align-content: center;
+      gap: 14px;
+      overflow: auto;
+    }
+
+    .back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #fffdf8, #f7eedb);
+    }
+
+    .tag {
+      justify-self: start;
+      color: white;
+      background: var(--green);
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+
+    .word {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 8vw, 78px);
+      line-height: 1;
+      color: var(--wine);
+      overflow-wrap: anywhere;
+    }
+
+    .cn {
+      margin: 0;
+      font-size: 30px;
+      color: var(--green);
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 17px;
+    }
+
+    .origin {
+      margin: 0;
+      padding: 14px;
+      border-left: 4px solid var(--gold);
+      background: rgba(183, 131, 36, .09);
+      line-height: 1.7;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .primary {
+      background: var(--wine);
+      color: white;
+      border-color: var(--wine);
+    }
+
+    .secondary {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+
+    .quiz-panel {
+      margin-top: 18px;
+      border-top: 8px solid var(--violet);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .quiz-box {
+      border: 1px solid rgba(36, 28, 22, .16);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fffdf8;
+      min-height: 240px;
+    }
+
+    .prompt {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.4;
+      color: var(--wine);
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .choice {
+      text-align: left;
+      min-height: 54px;
+      background: #fff8e8;
+    }
+
+    .choice.wrong {
+      color: white;
+      background: var(--bad);
+      border-color: var(--bad);
+    }
+
+    .answer-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .feedback {
+      margin: 12px 0 0;
+      min-height: 28px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .match-col {
+      display: grid;
+      gap: 8px;
+    }
+
+    .match-item {
+      width: 100%;
+      text-align: left;
+      background: #fff8e8;
+    }
+
+    .match-item.selected {
+      background: var(--gold);
+      color: white;
+      border-color: var(--gold);
+    }
+
+    .match-item.done {
+      background: var(--ok);
+      color: white;
+      border-color: var(--ok);
+      opacity: .75;
+    }
+
+    .lexicon-panel {
+      margin-top: 18px;
+      padding: 16px;
+      border-top: 8px solid var(--green);
+    }
+
+    .lexicon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .mini-card {
+      border: 1px solid rgba(36, 28, 22, .14);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fffdf8;
+      display: grid;
+      gap: 5px;
+      min-height: 116px;
+    }
+
+    .mini-card b {
+      color: var(--wine);
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .mini-card span {
+      color: var(--green);
+    }
+
+    .mini-card small {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 980px) {
+      .topbar, .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .lexicon-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        padding: 12px;
+      }
+
+      .meters, .controls, .card-actions, .choices, .answer-line, .match-grid, .lexicon-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .face {
+        padding: 16px;
+      }
+
+      .word {
+        font-size: 42px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="topbar">
+      <div class="title-panel">
+        <h1>弥撒词汇记忆台</h1>
+        <p class="subtitle">把图中的服饰、器物、空间、人员与流程拆成可翻、可听、可测的英文词卡。重点记英文：拼写、含义、词源和礼仪场景一起记。</p>
+      </div>
+      <aside class="stats-panel" aria-label="学习进度">
+        <div class="meters">
+          <div class="meter"><strong id="totalCount">0</strong><span>词汇</span></div>
+          <div class="meter"><strong id="learnedCount">0</strong><span>已会</span></div>
+          <div class="meter"><strong id="scoreCount">0</strong><span>测验得分</span></div>
+        </div>
+        <div class="progress" aria-label="掌握进度"><i id="progressBar"></i></div>
+        <div class="controls">
+          <input id="searchInput" type="search" placeholder="搜索：英文 / 中文 / 词源">
+          <select id="sortSelect" aria-label="排序">
+            <option value="default">按图中顺序</option>
+            <option value="hard">优先未掌握</option>
+            <option value="az">英文 A-Z</option>
+          </select>
+        </div>
+      </aside>
+    </section>
+
+    <section class="layout">
+      <aside class="image-panel">
+        <div class="image-tabs" id="imageTabs"></div>
+        <div class="image-stage">
+          <img id="sectionImage" src="assets/mass_terms_original.png" alt="弥撒中英文词汇总览图">
+          <div class="caption" id="imageCaption">原图总览。点击上方分区可切换为局部图，再用右侧词卡复习。</div>
+        </div>
+      </aside>
+
+      <section class="study-panel">
+        <div class="category-row" id="categoryRow"></div>
+        <div class="card-zone" aria-live="polite">
+          <article class="flashcard" id="flashcard">
+            <div class="face front">
+              <span class="tag" id="cardTag">Vestments</span>
+              <h2 class="word" id="cardWord">alb</h2>
+              <p class="cn" id="cardCn">长白衣</p>
+              <p class="hint" id="cardHint">点击“翻面”查看词源与记忆钩子。</p>
+            </div>
+            <div class="face back">
+              <span class="tag" id="backTag">词源</span>
+              <h2 class="word" id="backWord">alb</h2>
+              <p class="origin" id="cardOrigin"></p>
+              <p class="hint" id="cardUse"></p>
+            </div>
+          </article>
+        </div>
+        <div class="card-actions">
+          <button id="prevBtn" title="上一张">上一张</button>
+          <button id="nextBtn" title="下一张">下一张</button>
+          <button id="flipBtn" class="primary" title="翻到背面">翻面</button>
+          <button id="speakBtn" title="朗读英文">朗读</button>
+          <button id="knownBtn" class="secondary" title="标记为已掌握">已会</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="quiz-panel">
+      <div class="mode-tabs" id="modeTabs">
+        <button class="active" data-mode="choice">选择题</button>
+        <button data-mode="spell">英文拼写</button>
+        <button data-mode="match">配对</button>
+        <button id="newQuizBtn">换题</button>
+      </div>
+      <div class="quiz-box" id="quizBox"></div>
+    </section>
+
+    <section class="lexicon-panel">
+      <div class="controls">
+        <strong>词汇表</strong>
+        <button id="resetBtn">清空进度</button>
+      </div>
+      <div class="lexicon-grid" id="lexiconGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const categories = [
+      { key: "all", label: "全部", image: "assets/mass_terms_original.png", caption: "原图总览。点击分区可看局部图。" },
+      { key: "vestments", label: "礼仪服饰", image: "assets/vestments.png", caption: "Vestments: 弥撒中由圣职人员穿戴的礼仪服饰。" },
+      { key: "objects", label: "礼仪器物", image: "assets/objects.png", caption: "Liturgical Objects: 礼仪中用于洒水、焚香、盛放圣体圣血的器物。" },
+      { key: "space", label: "圣堂空间", image: "assets/sacred_space.png", caption: "Sacred Space: 圣堂内不同区域、家具与圣像。" },
+      { key: "ministers", label: "礼仪人员", image: "assets/ministers.png", caption: "Ministers: 主礼、辅礼、读经、领唱与会众。" },
+      { key: "order", label: "弥撒流程", image: "assets/order.png", caption: "Order of the Mass: 从进堂礼到礼成式的主要步骤。" },
+      { key: "core", label: "核心圣事名词", image: "assets/eucharistic_core.png", caption: "Eucharistic Core: 饼酒、圣体圣血与感恩祭核心词。" }
+    ];
+
+    const vocab = [
+      { c:"vestments", en:"alb", zh:"长白衣", origin:"来自拉丁语 albus，意思是“白色的”。记忆：alb = white robe，白色长衣象征洗礼后的洁净。", use:"内衣式长袍，主祭、辅祭等圣职人员常穿。" },
+      { c:"vestments", en:"cincture", zh:"束带", origin:"来自拉丁语 cingere，“束、围住”。英语中的 cinch 也有“系紧”的感觉。", use:"系在腰间，用来束住长白衣。" },
+      { c:"vestments", en:"stole", zh:"圣带", origin:"来自希腊语 stole，原指“衣服、长袍”。礼仪中成为圣职权柄的标记。", use:"神父垂挂于颈部，司铎与执事穿法不同。" },
+      { c:"vestments", en:"chasuble", zh:"祭披", origin:"来自晚期拉丁语 casubla，意思近似“小屋、带兜帽外衣”。可想成把人罩住的外披。", use:"弥撒中主祭穿在最外层的礼服。" },
+      { c:"vestments", en:"dalmatic", zh:"执事衣", origin:"源自 Dalmatia，古罗马达尔马提亚地区，那里流行宽袖外衣。", use:"执事在弥撒中所穿的礼服。" },
+      { c:"vestments", en:"mitre", zh:"主教冠", origin:"来自希腊语 mitra，原意是头巾或束带，后来指主教礼冠。", use:"主教在礼仪中佩戴的冠帽。" },
+      { c:"vestments", en:"infula", zh:"冠带", origin:"拉丁语 infula 指祭司或贵人佩戴的带子。图中指主教冠后垂的两条带。", use:"主教冠后方垂下的饰带。" },
+
+      { c:"objects", en:"aspergillum", zh:"圣水刷", origin:"来自拉丁语 aspergere，“洒、喷洒”。as- 加 spargere，有“撒开”的画面。", use:"用于洒圣水祝福人或物。" },
+      { c:"objects", en:"thurible", zh:"香炉", origin:"来自拉丁语 thus / thuris，意思是“乳香、香”。thurible 就是盛香并摇动的器具。", use:"焚烧香料，象征祈祷上升。" },
+      { c:"objects", en:"censer", zh:"香炉", origin:"来自 incense 的词根，拉丁语 incendere，“点燃”。censer 更通用，thurible 更礼仪化。", use:"可与 thurible 互称，指焚香器。" },
+      { c:"objects", en:"incense boat", zh:"香船", origin:"incense 来自拉丁语 incendere，“燃烧”；boat 因外形像小船。", use:"盛放香料，供加入香炉。" },
+      { c:"objects", en:"chalice", zh:"圣爵", origin:"来自拉丁语 calix，“杯、酒杯”。记忆：chalice 是圣血所用的杯。", use:"弥撒中盛葡萄酒，祝圣后为基督圣血。" },
+      { c:"objects", en:"paten", zh:"圣盘", origin:"来自拉丁语 patena，“浅盘”，又与 patere“展开、敞开”有关。", use:"放置圣体饼，用于祝圣。" },
+      { c:"objects", en:"ciborium", zh:"圣体器", origin:"来自希腊语 kiborion，本指莲荚形杯，后来指有盖圣体容器。", use:"保存祝圣后的圣体。" },
+      { c:"objects", en:"corporal", zh:"圣布", origin:"来自拉丁语 corpus，“身体”。corporal 是承接基督圣体的布。", use:"铺在祭台上，放置圣爵和圣盘。" },
+      { c:"objects", en:"purificator", zh:"拭杯布", origin:"来自拉丁语 purificare，“使洁净”。purify 是同源词。", use:"擦拭圣爵，保持洁净。" },
+      { c:"objects", en:"missal", zh:"弥撒经书", origin:"来自拉丁语 missa，“弥撒”。missal 就是含弥撒经文和礼规的书。", use:"包含弥撒经文，指导礼仪进行。" },
+
+      { c:"space", en:"sanctuary", zh:"圣所", origin:"来自拉丁语 sanctus，“神圣的”。sanctuary 是被分别出来的神圣区域。", use:"祭台与读经台附近的神圣区域。" },
+      { c:"space", en:"ambo", zh:"读经台", origin:"来自希腊语 ambon，原指高起的平台或边缘。", use:"宣读圣经、答唱咏和讲道的地方。" },
+      { c:"space", en:"nave", zh:"主堂", origin:"来自拉丁语 navis，“船”。教堂中会众区域像船身，象征教会之舟。", use:"会众聚集、参与礼仪的主要空间。" },
+      { c:"space", en:"sacristy", zh:"祭衣室", origin:"来自拉丁语 sacer，“神圣的”。sacristy 是保存礼仪用品、准备礼仪的房间。", use:"存放礼仪用品，准备礼仪的房间。" },
+      { c:"space", en:"altar", zh:"祭台", origin:"来自拉丁语 altare，可能与 altus“高”相关。祭台是献祭与感恩祭的中心。", use:"弥撒的中心，举行感恩祭。" },
+      { c:"space", en:"crucifix", zh:"十字苦像", origin:"来自拉丁语 cruci fixus，“被钉在十字架上”。crux 是十字架。", use:"带有耶稣受难像的十字架。" },
+      { c:"space", en:"tabernacle", zh:"圣体柜", origin:"来自拉丁语 tabernaculum，“帐幕、小屋”。旧约帐幕的意象延伸到圣体保存处。", use:"保存祝圣圣体的柜子。" },
+      { c:"space", en:"choir area", zh:"唱经席", origin:"choir 来自希腊语 choros，“合唱、舞队”。", use:"歌咏团或乐团所在区域。" },
+
+      { c:"ministers", en:"bishop", zh:"主教", origin:"来自希腊语 episkopos，“监督者、看顾者”。英语 bishop 是这个词长期演变后的形式。", use:"牧养教区，施行坚振、祝圣等。" },
+      { c:"ministers", en:"priest", zh:"司铎 / 神父", origin:"来自希腊语 presbyteros，“长老”。英文 priest 与 presbyter 同源。", use:"主持弥撒，施行圣事，牧养教会。" },
+      { c:"ministers", en:"deacon", zh:"执事", origin:"来自希腊语 diakonos，“仆人、服务者”。", use:"协助司铎，宣读福音，服务祭台。" },
+      { c:"ministers", en:"altar server", zh:"辅祭", origin:"altar 是祭台；server 来自拉丁语 servire，“服务”。", use:"协助礼仪，特别是在祭台旁服务。" },
+      { c:"ministers", en:"lector", zh:"读经员", origin:"来自拉丁语 lector，“朗读者”，动词 legere 意为“读、选择”。", use:"宣读读经和祈祷意向。" },
+      { c:"ministers", en:"cantor", zh:"领唱", origin:"来自拉丁语 cantare，“歌唱”。chant、canticle 也同源。", use:"领唱圣歌，引导歌咏。" },
+      { c:"ministers", en:"congregation", zh:"会众", origin:"来自拉丁语 congregare，“聚集成群”。con- 一起，greg- 群体。", use:"参与礼仪、回应祈祷、领受圣事的人群。" },
+
+      { c:"order", en:"Entrance", zh:"进堂礼", origin:"来自拉丁语 intrare，“进入”。entrance 是礼仪开始的进入动作。", use:"神父和礼仪人员进堂，弥撒开始。" },
+      { c:"order", en:"Penitential Act", zh:"忏悔礼", origin:"penitential 来自拉丁语 paenitentia，“悔改、痛悔”。act 是礼仪行动。", use:"承认罪过，求主怜悯。" },
+      { c:"order", en:"Liturgy of the Word", zh:"圣道礼", origin:"liturgy 来自希腊语 leitourgia，“公共服务”；Word 指天主圣言。", use:"聆听读经、福音，并回应天主圣言。" },
+      { c:"order", en:"Homily", zh:"讲道", origin:"来自希腊语 homilia，“交谈、讲论”。", use:"神父解释圣言，启发信仰生活。" },
+      { c:"order", en:"Offertory", zh:"奉献礼", origin:"来自拉丁语 offerre，“献上”。", use:"献上饼酒和礼品。" },
+      { c:"order", en:"Eucharistic Prayer", zh:"感恩经", origin:"Eucharist 来自希腊语 eucharistia，“感恩”。", use:"弥撒核心祈祷，感谢、纪念、祈求。" },
+      { c:"order", en:"Consecration", zh:"祝圣", origin:"来自拉丁语 consecrare，“使成为神圣”。", use:"饼酒经祝圣成为基督圣体圣血。" },
+      { c:"order", en:"Communion", zh:"领圣体", origin:"来自拉丁语 communio，“共融、分享”。", use:"信友领受圣体，与基督合一。" },
+      { c:"order", en:"Dismissal", zh:"礼成式", origin:"来自拉丁语 dimittere，“遣散、派遣”。Mass 的 missa 也与“派遣”有关。", use:"弥撒结束，信友被派遣去生活福音。" },
+
+      { c:"core", en:"host", zh:"圣体饼", origin:"来自拉丁语 hostia，“祭品、牺牲”。礼仪中指待祝圣或已祝圣的饼。", use:"用于弥撒的无酵饼，祝圣后为基督圣体。" },
+      { c:"core", en:"wine", zh:"葡萄酒", origin:"来自古英语 win，并可追溯到拉丁语 vinum。", use:"祝圣前的葡萄酒，祝圣后为基督圣血。" },
+      { c:"core", en:"Body of Christ", zh:"基督圣体", origin:"body 来自古英语 bodig；Christ 来自希腊语 christos，“受傅者”。", use:"祝圣后，饼真实成为基督的身体。" },
+      { c:"core", en:"Blood of Christ", zh:"基督圣血", origin:"blood 来自古英语 blod；Christ 是“受傅者”。", use:"祝圣后，酒真实成为基督的血。" },
+      { c:"core", en:"Eucharist", zh:"圣体圣事 / 感恩祭", origin:"来自希腊语 eucharistia，eu- 是“好”，charis 是“恩典、感谢”。", use:"天主教礼仪和信仰的核心圣事。" }
+    ];
+
+    const state = {
+      category: "all",
+      index: 0,
+      flipped: false,
+      mode: "choice",
+      score: Number(localStorage.getItem("massScore") || 0),
+      learned: new Set(JSON.parse(localStorage.getItem("massLearned") || "[]")),
+      matchLeft: null,
+      matchRight: null,
+      matchDone: new Set()
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function filtered() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      let items = vocab.filter(item => state.category === "all" || item.c === state.category);
+      if (q) {
+        items = items.filter(item => [item.en, item.zh, item.origin, item.use].join(" ").toLowerCase().includes(q));
+      }
+      if ($("sortSelect").value === "az") items.sort((a, b) => a.en.localeCompare(b.en));
+      if ($("sortSelect").value === "hard") items.sort((a, b) => Number(state.learned.has(a.en)) - Number(state.learned.has(b.en)));
+      return items;
+    }
+
+    function renderCategories() {
+      $("categoryRow").innerHTML = categories.map(cat => `<button class="pill ${state.category === cat.key ? "active" : ""}" data-cat="${cat.key}">${cat.label}</button>`).join("");
+      $("imageTabs").innerHTML = categories.map(cat => `<button class="${state.category === cat.key ? "active" : ""}" data-img="${cat.key}">${cat.label}</button>`).join("");
+    }
+
+    function setImage(key) {
+      const cat = categories.find(c => c.key === key) || categories[0];
+      $("sectionImage").src = cat.image;
+      $("sectionImage").alt = cat.label + "图片";
+      $("imageCaption").textContent = cat.caption;
+    }
+
+    function currentCard() {
+      const items = filtered();
+      if (!items.length) return null;
+      state.index = (state.index + items.length) % items.length;
+      return items[state.index];
+    }
+
+    function renderCard() {
+      const item = currentCard();
+      const card = $("flashcard");
+      card.classList.toggle("flipped", state.flipped);
+      if (!item) {
+        $("cardWord").textContent = "未找到";
+        $("cardCn").textContent = "换一个搜索词试试";
+        $("cardOrigin").textContent = "";
+        return;
+      }
+      const cat = categories.find(c => c.key === item.c);
+      $("cardTag").textContent = cat.label;
+      $("backTag").textContent = cat.label + " · 词源";
+      $("cardWord").textContent = item.en;
+      $("backWord").textContent = item.en;
+      $("cardCn").textContent = item.zh;
+      $("cardHint").textContent = state.learned.has(item.en) ? "已标记掌握。继续抽查，别让它溜走。" : "先盯英文，再想中文。点击翻面看词源。";
+      $("cardOrigin").textContent = item.origin;
+      $("cardUse").textContent = item.use;
+      $("knownBtn").textContent = state.learned.has(item.en) ? "已会 ✓" : "已会";
+      updateStats();
+      renderLexicon();
+    }
+
+    function updateStats() {
+      $("totalCount").textContent = vocab.length;
+      $("learnedCount").textContent = state.learned.size;
+      $("scoreCount").textContent = state.score;
+      $("progressBar").style.width = Math.round(state.learned.size / vocab.length * 100) + "%";
+      localStorage.setItem("massLearned", JSON.stringify([...state.learned]));
+      localStorage.setItem("massScore", String(state.score));
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = .82;
+      speechSynthesis.speak(u);
+    }
+
+    function sample(arr, n) {
+      return [...arr].sort(() => Math.random() - .5).slice(0, n);
+    }
+
+    function renderQuiz() {
+      if (state.mode === "choice") renderChoice();
+      if (state.mode === "spell") renderSpell();
+      if (state.mode === "match") renderMatch();
+    }
+
+    function renderChoice() {
+      const answer = sample(filtered().length ? filtered() : vocab, 1)[0];
+      const wrongs = sample(vocab.filter(v => v.en !== answer.en), 3);
+      const options = sample([answer, ...wrongs], 4);
+      $("quizBox").innerHTML = `
+        <p class="prompt">“${answer.zh}” 的英文是？</p>
+        <div class="choices">
+          ${options.map(o => `<button class="choice" data-answer="${o.en === answer.en}">${o.en}</button>`).join("")}
+        </div>
+        <p class="feedback" id="feedback">选择后会显示词源提示。</p>
+      `;
+      document.querySelectorAll(".choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ok = btn.dataset.answer === "true";
+          btn.classList.add(ok ? "correct" : "wrong");
+          if (ok) {
+            state.score += 1;
+            state.learned.add(answer.en);
+          }
+          $("feedback").textContent = ok ? `正确。${answer.origin}` : `答案是 ${answer.en}。${answer.origin}`;
+          updateStats();
+        }, { once: true });
+      });
+    }
+
+    function normalize(s) {
+      return s.trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function renderSpell() {
+      const answer = sample(filtered().length ? filtered() : vocab, 1)[0];
+      $("quizBox").innerHTML = `
+        <p class="prompt">请拼出英文：${answer.zh}</p>
+        <p class="hint">${answer.use}</p>
+        <div class="answer-line">
+          <input id="spellInput" autocomplete="off" placeholder="输入英文，例如 chalice">
+          <button id="checkSpell" class="primary">检查</button>
+        </div>
+        <p class="feedback" id="feedback">需要时可以先按“朗读”。</p>
+      `;
+      $("spellInput").focus();
+      $("checkSpell").addEventListener("click", () => {
+        const ok = normalize($("spellInput").value) === normalize(answer.en);
+        if (ok) {
+          state.score += 2;
+          state.learned.add(answer.en);
+        }
+        $("feedback").textContent = ok ? `拼对了。${answer.origin}` : `差一点。正确拼写是 ${answer.en}。${answer.origin}`;
+        updateStats();
+      });
+      $("spellInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") $("checkSpell").click();
+      });
+    }
+
+    function renderMatch() {
+      const pack = sample(filtered().length >= 5 ? filtered() : vocab, 5);
+      state.matchLeft = null;
+      state.matchRight = null;
+      state.matchDone = new Set();
+      $("quizBox").innerHTML = `
+        <p class="prompt">把英文和中文配起来</p>
+        <div class="match-grid">
+          <div class="match-col">${sample(pack, 5).map(v => `<button class="match-item" data-side="en" data-key="${v.en}">${v.en}</button>`).join("")}</div>
+          <div class="match-col">${sample(pack, 5).map(v => `<button class="match-item" data-side="zh" data-key="${v.en}">${v.zh}</button>`).join("")}</div>
+        </div>
+        <p class="feedback" id="feedback">先点一个英文，再点对应中文。</p>
+      `;
+      document.querySelectorAll(".match-item").forEach(btn => btn.addEventListener("click", () => pickMatch(btn)));
+    }
+
+    function pickMatch(btn) {
+      if (btn.classList.contains("done")) return;
+      const side = btn.dataset.side;
+      document.querySelectorAll(`.match-item[data-side="${side}"]`).forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      if (side === "en") state.matchLeft = btn;
+      if (side === "zh") state.matchRight = btn;
+      if (!state.matchLeft || !state.matchRight) return;
+      const ok = state.matchLeft.dataset.key === state.matchRight.dataset.key;
+      if (ok) {
+        state.matchLeft.classList.add("done");
+        state.matchRight.classList.add("done");
+        state.learned.add(state.matchLeft.dataset.key);
+        state.score += 1;
+        $("feedback").textContent = "配对正确。";
+      } else {
+        $("feedback").textContent = "这一对不匹配，再试一次。";
+      }
+      state.matchLeft.classList.remove("selected");
+      state.matchRight.classList.remove("selected");
+      state.matchLeft = null;
+      state.matchRight = null;
+      updateStats();
+    }
+
+    function renderLexicon() {
+      $("lexiconGrid").innerHTML = filtered().map(item => `
+        <button class="mini-card" data-word="${item.en}">
+          <b>${item.en}${state.learned.has(item.en) ? " ✓" : ""}</b>
+          <span>${item.zh}</span>
+          <small>${item.origin}</small>
+        </button>
+      `).join("");
+      document.querySelectorAll(".mini-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const items = filtered();
+          state.index = items.findIndex(item => item.en === btn.dataset.word);
+          state.flipped = false;
+          renderCard();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function bind() {
+      $("categoryRow").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-cat]");
+        if (!btn) return;
+        state.category = btn.dataset.cat;
+        state.index = 0;
+        state.flipped = false;
+        renderCategories();
+        setImage(state.category);
+        renderCard();
+        renderQuiz();
+      });
+      $("imageTabs").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-img]");
+        if (!btn) return;
+        state.category = btn.dataset.img;
+        state.index = 0;
+        state.flipped = false;
+        renderCategories();
+        setImage(state.category);
+        renderCard();
+        renderQuiz();
+      });
+      $("prevBtn").addEventListener("click", () => { state.index -= 1; state.flipped = false; renderCard(); });
+      $("nextBtn").addEventListener("click", () => { state.index += 1; state.flipped = false; renderCard(); });
+      $("flipBtn").addEventListener("click", () => { state.flipped = !state.flipped; renderCard(); });
+      $("speakBtn").addEventListener("click", () => { const item = currentCard(); if (item) speak(item.en); });
+      $("knownBtn").addEventListener("click", () => {
+        const item = currentCard();
+        if (!item) return;
+        state.learned.has(item.en) ? state.learned.delete(item.en) : state.learned.add(item.en);
+        renderCard();
+      });
+      $("searchInput").addEventListener("input", () => { state.index = 0; state.flipped = false; renderCard(); renderQuiz(); });
+      $("sortSelect").addEventListener("change", () => { state.index = 0; state.flipped = false; renderCard(); renderLexicon(); });
+      $("modeTabs").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-mode]");
+        if (!btn) return;
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll("#modeTabs button").forEach(b => b.classList.toggle("active", b === btn));
+        renderQuiz();
+      });
+      $("newQuizBtn").addEventListener("click", renderQuiz);
+      $("resetBtn").addEventListener("click", () => {
+        if (!confirm("清空已会标记和测验得分？")) return;
+        state.learned.clear();
+        state.score = 0;
+        updateStats();
+        renderCard();
+        renderQuiz();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.target.matches("input")) return;
+        if (e.key === " ") { e.preventDefault(); $("flipBtn").click(); }
+        if (e.key === "ArrowRight") { state.index += 1; state.flipped = false; renderCard(); }
+        if (e.key === "ArrowLeft") $("prevBtn").click();
+        if (e.key.toLowerCase() === "s") $("speakBtn").click();
+      });
+    }
+
+    renderCategories();
+    setImage("all");
+    bind();
+    renderCard();
+    renderQuiz();
+  </script>
+</body>
+</html>
